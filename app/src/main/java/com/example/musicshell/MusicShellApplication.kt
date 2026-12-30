@@ -22,7 +22,7 @@ class MusicShellApplication : Application() {
                 null
             )
             val attributes = SplitAttributes.Builder()
-                .setSplitType(SplitAttributes.SplitType.expandContainers())
+                .setSplitType(SplitAttributes.SplitType.ratio(0.65f))
                 .setLayoutDirection(SplitAttributes.LayoutDirection.LOCALE)
                 .build()
 
