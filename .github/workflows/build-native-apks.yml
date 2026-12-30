@@ -1,0 +1,93 @@
+name: Build Native APKs
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "**"
+
+permissions:
+  contents: read
+
+env:
+  FLUFFYCHAT_REPO: https://github.com/krille-chan/fluffychat.git
+
+jobs:
+  build:
+    name: Build MusicShell + FluffyChat companion
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout MusicShell
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platforms and build tools
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platform-tools" "platforms;android-35" "platforms;android-37" "build-tools;35.0.0" "build-tools;37.0.0" "cmake;3.22.1"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build MusicShell host (creates CI debug signing key)
+        run: gradle --no-daemon --stacktrace :app:assembleDebug
+
+      - name: Read MusicShell debug signing certificate
+        id: host-cert
+        shell: bash
+        run: |
+          DIGEST="$(./tools/get_debug_cert_sha256.sh)"
+          test "$(printf '%s' "$DIGEST" | wc -c)" -eq 64
+          echo "sha256=$DIGEST" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Flutter stable
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Set up Rust stable
+        uses: actions-rust-lang/setup-rust-toolchain@v1
+
+      - name: Clone upstream FluffyChat source
+        run: git clone --depth 1 "$FLUFFYCHAT_REPO" "$RUNNER_TEMP/fluffychat"
+
+      - name: Patch FluffyChat for trusted MusicShell embedding
+        run: |
+          python3 tools/patch_fluffychat_embedding.py \
+            "$RUNNER_TEMP/fluffychat" "${{ steps.host-cert.outputs.sha256 }}"
+
+      - name: Build FluffyChat companion APK
+        working-directory: ${{ runner.temp }}/fluffychat
+        run: |
+          flutter doctor -v
+          flutter pub get
+          flutter build apk --debug
+
+      - name: Package corresponding AGPL source
+        run: |
+          cd "$RUNNER_TEMP"
+          zip -qr FluffyChat-patched-AGPL-source.zip fluffychat \
+            -x "fluffychat/.git/*" "fluffychat/.dart_tool/*" "fluffychat/build/*" "fluffychat/android/.gradle/*"
+
+      - name: Upload both APKs and corresponding FluffyChat source
+        uses: actions/upload-artifact@v4
+        with:
+          name: MusicShell-native-debug-apks-and-source
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            $RUNNER_TEMP/fluffychat/build/app/outputs/flutter-apk/app-debug.apk
+            $RUNNER_TEMP/FluffyChat-patched-AGPL-source.zip
+          if-no-files-found: error
+          retention-days: 14
