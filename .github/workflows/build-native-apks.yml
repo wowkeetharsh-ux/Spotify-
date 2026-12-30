@@ -50,7 +50,7 @@ jobs:
         id: host-cert
         shell: bash
         run: |
-          DIGEST="$(./tools/get_debug_cert_sha256.sh)"
+          DIGEST="$(bash tools/get_debug_cert_sha256.sh)"
           test "$(printf '%s' "$DIGEST" | wc -c)" -eq 64
           echo "sha256=$DIGEST" >> "$GITHUB_OUTPUT"
 
