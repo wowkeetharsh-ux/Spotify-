@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101010">
+<title>Music</title>
+<style>
+:root{color-scheme:dark;--bg:#101010;--panel:#202020;--muted:#aaa;--green:#1ed760}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font:15px Arial,sans-serif}button{border:0;color:inherit;background:none;font:inherit;cursor:pointer}.top{position:sticky;top:0;background:#101010;padding:12px 14px;z-index:2}.filters{display:flex;gap:9px;overflow:auto}.filters button{background:#292929;border-radius:22px;padding:10px 16px;white-space:nowrap}.filters .active{background:var(--green);color:#06150b}.main{padding:10px 14px 110px;overflow:auto}.eyebrow{color:#aaa;margin:12px 0 4px}.heading{font-size:23px;margin:4px 0 14px}.tracks{display:grid;gap:6px}.track{display:flex;align-items:center;gap:12px;padding:7px 0;text-align:left;width:100%}.cover{width:58px;height:58px;border-radius:8px;display:grid;place-items:center;flex:none;font-weight:bold;font-size:12px;text-align:center;padding:4px;background:linear-gradient(135deg,#5f2c82,#49a09d)}.track strong,.track small{display:block}.track small{color:var(--muted);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70vw}.section{margin:28px 0}.cards{display:flex;gap:14px;overflow:auto;padding-bottom:5px}.card{width:190px;flex:none;text-align:left}.art{width:190px;height:190px;border-radius:8px;display:grid;place-items:center;font-size:23px;font-weight:bold;text-align:center;padding:12px;background:linear-gradient(140deg,#f8c45a,#ed6868)}.card:nth-child(2) .art{background:linear-gradient(140deg,#72c8bd,#4850a6)}.card:nth-child(3) .art{background:linear-gradient(140deg,#da8eaf,#48345f)}.card b,.card small{display:block;margin-top:8px}.card small{color:var(--muted)}.bottom{position:fixed;bottom:10px;left:4%;width:92%;display:flex;justify-content:space-around;background:#202020;border-radius:18px;padding:12px 4px;z-index:3;box-shadow:0 8px 30px #0008}.bottom button{font-size:12px;color:#aaa}.bottom button:first-child{color:white}.player,.overlay{display:none;position:fixed;inset:0;z-index:5;background:#101010}.player.open,.overlay.open{display:block}.player{background:radial-gradient(ellipse at 50% 25%,#6d2028,#241012 60%,#080808);padding:24px 20px}.player-top{display:flex;justify-content:space-between;align-items:center}.player-art{width:min(76vw,420px);aspect-ratio:1;margin:13vh auto 8vh;border-radius:9px;background:linear-gradient(135deg,#a32a32,#171717);display:grid;place-items:center;text-align:center;font-size:32px;font-weight:bold;padding:20px}.player-info{display:flex;justify-content:space-between;align-items:center}.player-info h2{font-size:21px;margin:0}.muted{color:#bbb}.seek{width:100%;margin-top:32px}.controls{display:flex;justify-content:space-around;align-items:center;margin-top:24px}.play{width:68px;height:68px;border-radius:50%;background:#fff;color:#111;font-size:25px}.overlay{background:radial-gradient(ellipse at top left,#063b3b,#080411 55%,#090014);padding:25px 18px}.back{font-size:28px}.lock{margin:11vh auto 18px;width:82px;height:82px;border:2px solid #ad35ef;border-radius:50%;display:grid;place-items:center;font-size:40px;box-shadow:0 0 25px #a52bff}.center{text-align:center}.pin-dots{display:flex;justify-content:center;gap:17px;margin:22px}.pin-dots i{width:14px;height:14px;border:1px solid #fff;border-radius:50%}.pin-dots i.on{background:#fff}.keypad{display:grid;grid-template-columns:repeat(3,70px);gap:15px;justify-content:center;margin-top:23px}.keypad button{height:58px;border-radius:50%;background:#ffffff16;font-size:22px}.appgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:65px}.appitem{text-align:center}.appicon{width:min(25vw,100px);height:min(25vw,100px);margin:auto;border-radius:25px;display:grid;place-items:center;font-size:36px;font-weight:bold;box-shadow:0 0 18px #fff3}.ig{background:linear-gradient(45deg,#ffbf36,#ed245c,#723ce8)}.snap{background:#ffeb00;color:#111}.wa{background:#03bd43}.appitem small{display:block;margin-top:10px;font-size:14px}.error{color:#ff9c9c;min-height:20px}
+</style>
+</head>
+<body>
+<header class="top"><div class="filters"><button class="active">All</button><button>Music</button><button>Podcasts</button><button>Audiobooks</button><button>Wrapped</button></div></header>
+<main id="home" class="main">
+<p class="eyebrow">Jump into a session based on your tastes</p><h1 class="heading">Start listening</h1>
+<div class="tracks">
+<button class="track" data-song="Phir Mohabbat"><span class="cover">PHIR<br>MOHABBAT</span><span><strong>Phir Mohabbat</strong><small>Mohammed Irfan, Arijit Singh, Saim Bhat</small></span></button>
+<button class="track" data-song="Tere Mast Mast Do Nain"><span class="cover" style="background:linear-gradient(135deg,#bd8953,#272125)">TERE MAST</span><span><strong>Tere Mast Mast Do Nain</strong><small>Rahat Fateh Ali Khan</small></span></button>
+<button class="track" data-song="Sapna Jahan"><span class="cover" style="background:linear-gradient(135deg,#d78f9f,#435d62)">SAPNA JAHAN</span><span><strong>Sapna Jahan</strong><small>Ajay-Atul, Sonu Nigam, Neeti Mohan</small></span></button>
+</div>
+<section class="section"><h2 class="heading">Recommended Stations</h2><div class="cards">
+<button class="card"><span class="art">ARJIT<br>SINGH</span><b>Arijit Singh Radio</b><small>Romantic hits and favourites</small></button>
+<button class="card"><span class="art">KISHORE<br>KUMAR</span><b>Kishore Kumar Radio</b><small>Golden classics</small></button>
+<button class="card"><span class="art">PRITAM</span><b>Pritam Radio</b><small>Popular Bollywood music</small></button>
+</div></section>
+<section class="section"><h2 class="heading">Recommended for today</h2><div class="cards">
+<button class="card" data-song="Rahat Fateh Ali Khan"><span class="art">SOULFUL<br>SONGS</span><b>Soulful Songs of Rahat Fateh Ali Khan</b><small>Compilation</small></button>
+<button class="card" data-song="Teri Yaadon Mein"><span class="art">K.K.</span><b>Teri Yaadon Mein</b><small>KK</small></button>
+<button class="card" data-song="Raaz"><span class="art">RAAZ</span><b>Raaz - The Mystery Continues</b><small>Album</small></button>
+</div></section>
+<section class="section"><h2 class="heading">Popular radio</h2><div class="cards">
+<button class="card"><span class="art">DILJIT<br>DOSANJH</span><b>Diljit Dosanjh</b></button><button class="card"><span class="art">SHREYA<br>GHOSHAL</span><b>Shreya Ghoshal</b></button><button class="card"><span class="art">A.R.<br>RAHMAN</span><b>A.R. Rahman</b></button>
+</div></section>
+</main>
+<nav class="bottom"><button>⌂<br>Home</button><button>⌕<br>Search</button><button>▤<br>Your Library</button><button>◉<br>Premium</button><button>＋<br>Create</button></nav>
+<section id="player" class="player">
+<div class="player-top"><button id="closePlayer">‹</button><div class="center">Playing from Playlist<br><b>Phir Mohabbat Radio</b></div><button>⋮</button></div>
+<div id="bigArt" class="player-art">PHIR MOHABBAT</div>
+<p class="center muted">jab-jab tere paas main aayaa, ek sukoon milaa</p>
+<div class="player-info"><div><h2 id="songTitle">Phir Mohabbat</h2><span class="muted">Mohammed Irfan, Arijit Singh</span></div><button id="like">♡</button><button id="plus" style="font-size:30px">＋</button></div>
+<input class="seek" type="range" min="0" max="100" value="0"><div class="player-info muted"><small>0:03</small><small>5:29</small></div>
+<div class="controls"><button>⤨</button><button>◀</button><button class="play">Ⅱ</button><button>▶</button><button>↻</button></div>
+</section>
+<section id="pin" class="overlay">
+<button class="back" id="pinBack">‹</button><div class="lock">▣</div><div class="center"><p>PRIVATE ACCESS</p><h1>Enter PIN</h1><p class="muted">Enter your 4-digit passcode</p><div id="dots" class="pin-dots"><i></i><i></i><i></i><i></i></div><p id="pinError" class="error"></p></div>
+<div class="keypad"><button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button><button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button><button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button><button data-key="clear">C</button><button data-key="0">0</button><button data-key="back">⌫</button></div>
+</section>
+<section id="hidden" class="overlay">
+<button class="back" id="hiddenBack">‹</button><div class="center"><div class="lock">♙</div><h1>Hidden Apps</h1><p class="muted">Your Private Apps</p></div>
+<div class="appgrid">
+<button class="appitem" data-app="instagram"><span class="appicon ig">◎</span><small>Instagram</small></button>
+<button class="appitem" data-app="snapchat"><span class="appicon snap">♟</span><small>Snapchat</small></button>
+<button class="appitem" data-app="fluffy"><span class="appicon wa">◉</span><small>WhatsApp</small></button>
+</div>
+</section>
+<script>
+(function(){
+const pinCode='1014';let plusTaps=0,pin='',current='Home',nowOpen=false;
+const $=id=>document.getElementById(id);
+function show(id){$(id).classList.add('open')}
+function hide(id){$(id).classList.remove('open')}
+function updateDots(){document.querySelectorAll('#dots i').forEach((x,i)=>x.classList.toggle('on',i<pin.length))}
+function goHome(){hide('pin');hide('hidden');hide('player');$('home').style.display='';document.querySelector('.bottom').style.display='flex';plusTaps=0;pin='';current='Home';}
+function openPin(){pin='';updateDots();$('pinError').textContent='';show('pin')}
+document.querySelectorAll('[data-song]').forEach(b=>b.addEventListener('click',()=>{$('songTitle').textContent=b.dataset.song||'Phir Mohabbat';$('bigArt').textContent=(b.dataset.song||'Music').toUpperCase();$('home').style.display='none';document.querySelector('.bottom').style.display='none';show('player');current='Player'}));
+$('closePlayer').onclick=()=>{hide('player');$('home').style.display='';document.querySelector('.bottom').style.display='flex';current='Home'};
+$('plus').onclick=()=>{plusTaps++;if(plusTaps>=10){plusTaps=0;openPin()}};
+document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{let k=b.dataset.key;if(k==='clear')pin='';else if(k==='back')pin=pin.slice(0,-1);else if(pin.length<4)pin+=k;updateDots();$('pinError').textContent='';if(pin.length===4){if(pin===pinCode){hide('pin');show('hidden');current='Hidden'}else{$('pinError').textContent='Incorrect PIN';setTimeout(()=>{pin='';updateDots()},450)}}});
+$('pinBack').onclick=()=>{hide('pin');pin='';current='Player'};
+$('hiddenBack').onclick=()=>goHome();
+document.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>{const app=b.dataset.app;goHome();if(app==='fluffy'){if(window.MusicShellBridge&&window.MusicShellBridge.openFluffyChat)window.MusicShellBridge.openFluffyChat();else alert('Native MusicShell build required.');return;}location.href=app==='instagram'?'https://www.instagram.com/direct/inbox/':'https://web.snapchat.com/';});
+window.MusicShellNativeBack=function(){if($('pin').classList.contains('open')){hide('pin');pin='';return true}if($('hidden').classList.contains('open')){goHome();return true}if($('player').classList.contains('open')){$('closePlayer').click();return true}if(current!=='Home'){goHome();return true}return false};
+})();
+</script>
+</body>
+</html>
