@@ -1,4 +1,4 @@
-name: Build Native APKs
+name: Build Single MusicShell APK
 
 on:
   workflow_dispatch:
@@ -10,15 +10,12 @@ on:
 permissions:
   contents: read
 
-env:
-  FLUFFYCHAT_REPO: https://github.com/krille-chan/fluffychat.git
-
 jobs:
   build:
-    name: Build MusicShell + FluffyChat companion
+    name: Build one optimized APK
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout MusicShell
+      - name: Checkout source
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
@@ -33,75 +30,35 @@ jobs:
           cmdline-tools-version: latest
           packages: platform-tools
 
-      - name: Install Android platforms and build tools
+      - name: Install Android platform and build tools
         shell: bash
         run: |
           set +o pipefail
           yes | sdkmanager --licenses >/dev/null
           set -o pipefail
-          sdkmanager "platform-tools" "platforms;android-35" "platforms;android-36" "platforms;android-37.0" "build-tools;35.0.0" "build-tools;36.0.0" "build-tools;37.0.0" "cmake;3.22.1"
-
-          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:?Android SDK path is not set}}"
-          # SDK Manager publishes API 37.0 as android-37.0, while some AGP
-          # versions still look up android-37. Keep a compatibility alias.
-          if [[ -d "$SDK_ROOT/platforms/android-37.0" && ! -e "$SDK_ROOT/platforms/android-37" ]]; then
-            ln -s "$SDK_ROOT/platforms/android-37.0" "$SDK_ROOT/platforms/android-37"
-          fi
-          test -f "$SDK_ROOT/platforms/android-37/android.jar"
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
-      - name: Build MusicShell host (creates CI debug signing key)
-        run: gradle --no-daemon --stacktrace :app:assembleDebug
+      - name: Build single optimized release APK
+        run: gradle --no-daemon --stacktrace :app:assembleRelease
 
-      - name: Read MusicShell debug signing certificate
-        id: host-cert
+      - name: Verify APK
         shell: bash
         run: |
-          DIGEST="$(bash tools/get_debug_cert_sha256.sh)"
-          test "$(printf '%s' "$DIGEST" | wc -c)" -eq 64
-          echo "sha256=$DIGEST" >> "$GITHUB_OUTPUT"
+          APK="app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          "$ANDROID_SDK_ROOT/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+          ls -lh "$APK"
+          sha256sum "$APK"
 
-      - name: Set up Flutter stable
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-
-      - name: Set up Rust stable
-        uses: actions-rust-lang/setup-rust-toolchain@v1
-
-      - name: Clone upstream FluffyChat source
-        run: git clone --depth 1 "$FLUFFYCHAT_REPO" "$RUNNER_TEMP/fluffychat"
-
-      - name: Patch FluffyChat for trusted MusicShell embedding
-        run: |
-          python3 tools/patch_fluffychat_embedding.py \
-            "$RUNNER_TEMP/fluffychat" "${{ steps.host-cert.outputs.sha256 }}"
-
-      - name: Build FluffyChat companion APK
-        working-directory: ${{ runner.temp }}/fluffychat
-        run: |
-          flutter doctor -v
-          flutter pub get
-          flutter build apk --debug
-
-      - name: Package corresponding AGPL source
-        run: |
-          cd "$RUNNER_TEMP"
-          zip -qr FluffyChat-patched-AGPL-source.zip fluffychat \
-            -x "fluffychat/.git/*" "fluffychat/.dart_tool/*" "fluffychat/build/*" "fluffychat/android/.gradle/*"
-
-      - name: Upload both APKs and corresponding FluffyChat source
+      - name: Upload single APK
         uses: actions/upload-artifact@v4
         with:
-          name: MusicShell-native-debug-apks-and-source
-          path: |
-            app/build/outputs/apk/debug/app-debug.apk
-            ${{ runner.temp }}/fluffychat/build/app/outputs/flutter-apk/app-debug.apk
-            ${{ runner.temp }}/FluffyChat-patched-AGPL-source.zip
+          name: MusicShell-single-release-apk
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14

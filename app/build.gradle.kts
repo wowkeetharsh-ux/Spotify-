@@ -11,8 +11,17 @@ android {
         applicationId = "com.example.musicshell"
         minSdk = 23
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1-native-embedding"
+        versionCode = 3
+        versionName = "1.2-single-apk"
+    }
+
+    buildTypes {
+        getByName("release") {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            signingConfig = signingConfigs.getByName("debug")
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
     }
 
     compileOptions {
@@ -25,5 +34,4 @@ android {
 dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.activity:activity-ktx:1.10.0")
-    implementation("androidx.window:window:1.4.0")
 }

@@ -1,9 +1,6 @@
 package com.example.musicshell
 
 import android.annotation.SuppressLint
-import android.content.ActivityNotFoundException
-import android.content.ComponentName
-import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.ViewGroup
@@ -13,7 +10,6 @@ import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 
@@ -48,8 +44,7 @@ class MainActivity : ComponentActivity() {
             webChromeClient = WebChromeClient()
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                    val scheme = request.url.scheme?.lowercase()
-                    return when (scheme) {
+                    return when (request.url.scheme?.lowercase()) {
                         "file" -> {
                             view.addJavascriptInterface(NativeBridge(), "MusicShellBridge")
                             false
@@ -88,10 +83,16 @@ class MainActivity : ComponentActivity() {
             finish()
             return
         }
+
         if (!webView.url.orEmpty().startsWith(ASSET_BASE)) {
-            resetWebViewToMusicHome()
+            if (webView.canGoBack()) {
+                webView.goBack()
+            } else {
+                resetWebViewToMusicHome()
+            }
             return
         }
+
         webView.evaluateJavascript(
             "(function(){return typeof window.MusicShellNativeBack === 'function' ? window.MusicShellNativeBack() : false;})()"
         ) { result ->
@@ -108,36 +109,22 @@ class MainActivity : ComponentActivity() {
         webView.loadUrl(HOME_URL)
     }
 
-    private fun openFluffyChatEmbedded() {
-        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
-            Toast.makeText(this, "Embedded chat requires Android 13 or newer", Toast.LENGTH_LONG).show()
-            return
-        }
-        val intent = Intent().setComponent(
-            ComponentName(
-                MusicShellApplication.FLUFFYCHAT_PACKAGE,
-                MusicShellApplication.FLUFFYCHAT_MAIN_ACTIVITY
-            )
-        )
-        try {
-            startActivity(intent)
-        } catch (_: ActivityNotFoundException) {
-            Toast.makeText(this, "Install the patched FluffyChat companion APK first", Toast.LENGTH_LONG).show()
-        } catch (_: SecurityException) {
-            Toast.makeText(this, "FluffyChat embedding is not enabled for this MusicShell build", Toast.LENGTH_LONG).show()
-        }
+    private fun openFluffyChatWeb() {
+        webView.stopLoading()
+        webView.loadUrl(FLUFFYCHAT_WEB_URL)
     }
 
     private inner class NativeBridge {
         @JavascriptInterface
         fun openFluffyChat() {
-            runOnUiThread { openFluffyChatEmbedded() }
+            runOnUiThread { openFluffyChatWeb() }
         }
     }
 
     companion object {
         private const val HOME_URL = "file:///android_asset/www/index.html"
         private const val ASSET_BASE = "file:///android_asset/www/"
+        private const val FLUFFYCHAT_WEB_URL = "https://fluffychat.im/web/"
         private const val DESKTOP_TOUCH_UA =
             "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
     }

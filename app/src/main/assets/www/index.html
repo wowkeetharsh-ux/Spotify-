@@ -51,7 +51,7 @@
 <div class="appgrid">
 <button class="appitem" data-app="instagram"><span class="appicon ig">◎</span><small>Instagram</small></button>
 <button class="appitem" data-app="snapchat"><span class="appicon snap">♟</span><small>Snapchat</small></button>
-<button class="appitem" data-app="fluffy"><span class="appicon wa">◉</span><small>WhatsApp</small></button>
+<button class="appitem" data-app="fluffy"><span class="appicon wa">◉</span><small>FluffyChat</small></button>
 </div>
 </section>
 <script>
@@ -69,7 +69,7 @@ $('plus').onclick=()=>{plusTaps++;if(plusTaps>=10){plusTaps=0;openPin()}};
 document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{let k=b.dataset.key;if(k==='clear')pin='';else if(k==='back')pin=pin.slice(0,-1);else if(pin.length<4)pin+=k;updateDots();$('pinError').textContent='';if(pin.length===4){if(pin===pinCode){hide('pin');show('hidden');current='Hidden'}else{$('pinError').textContent='Incorrect PIN';setTimeout(()=>{pin='';updateDots()},450)}}});
 $('pinBack').onclick=()=>{hide('pin');pin='';current='Player'};
 $('hiddenBack').onclick=()=>goHome();
-document.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>{const app=b.dataset.app;goHome();if(app==='fluffy'){if(window.MusicShellBridge&&window.MusicShellBridge.openFluffyChat)window.MusicShellBridge.openFluffyChat();else alert('Native MusicShell build required.');return;}location.href=app==='instagram'?'https://www.instagram.com/direct/inbox/':'https://web.snapchat.com/';});
+document.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>{const app=b.dataset.app;goHome();if(app==='fluffy'){if(window.MusicShellBridge&&window.MusicShellBridge.openFluffyChat)window.MusicShellBridge.openFluffyChat();else alert('Open this page inside the installed MusicShell app.');return;}location.href=app==='instagram'?'https://www.instagram.com/direct/inbox/':'https://web.snapchat.com/';});
 window.MusicShellNativeBack=function(){if($('pin').classList.contains('open')){hide('pin');pin='';return true}if($('hidden').classList.contains('open')){goHome();return true}if($('player').classList.contains('open')){$('closePlayer').click();return true}if(current!=='Home'){goHome();return true}return false};
 })();
 </script>
