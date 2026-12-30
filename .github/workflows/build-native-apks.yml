@@ -90,7 +90,7 @@ jobs:
           name: MusicShell-native-debug-apks-and-source
           path: |
             app/build/outputs/apk/debug/app-debug.apk
-            $RUNNER_TEMP/fluffychat/build/app/outputs/flutter-apk/app-debug.apk
-            $RUNNER_TEMP/FluffyChat-patched-AGPL-source.zip
+            ${{ runner.temp }}/fluffychat/build/app/outputs/flutter-apk/app-debug.apk
+            ${{ runner.temp }}/FluffyChat-patched-AGPL-source.zip
           if-no-files-found: error
           retention-days: 14
