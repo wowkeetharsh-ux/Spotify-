@@ -47,10 +47,22 @@ pattern = re.compile(r'(applicationId\s*=\s*["\'])chat\.fluffy\.fluffychat(["\']
 gtext, changed = pattern.subn(r'\g<1>com.example.musicshell.fluffychat\g<2>', gtext, count=1)
 if changed != 1:
     raise SystemExit("Could not safely set FluffyChat companion package ID.")
-# Pin upstream FluffyChat to stable Android API 36 for CI; Activity Embedding still requires Android 13+ at runtime.
-gtext, sdk_changed = re.subn(r'(compileSdk\s*=\s*)37\b', r'\g<1>36', gtext, count=1)
-if sdk_changed != 1:
-    raise SystemExit("Could not pin FluffyChat compileSdk 37 to stable API 36.")
+
+# The current FluffyChat Android plugins require API 37. Use minorApiLevel=0
+# because the SDK manager publishes this platform under the android-37.0 name.
+compile_sdk_block = """compileSdk {
+        version = release(37) {
+            minorApiLevel = 0
+        }
+    }"""
+gtext, sdk_changed = re.subn(
+    r'compileSdk\s*=\s*37\b',
+    lambda _: compile_sdk_block,
+    gtext,
+    count=1,
+)
+if sdk_changed != 1 and "minorApiLevel = 0" not in gtext:
+    raise SystemExit("Could not configure FluffyChat compileSdk for Android API 37.0.")
 gradle.write_text(gtext, encoding="utf-8")
 
 values = repo / "android/app/src/main/res/values"
@@ -62,4 +74,5 @@ values.mkdir(parents=True, exist_ok=True)
     '</resources>\n', encoding="utf-8")
 print("FluffyChat patched for the MusicShell host certificate.")
 print("Companion package: com.example.musicshell.fluffychat")
+print("Compile SDK: Android API 37.0 (minorApiLevel=0)")
 print("FluffyChat remains a Matrix messenger, not a WhatsApp client.")
