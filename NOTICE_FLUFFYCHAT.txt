@@ -1,3 +1,0 @@
-FluffyChat Web client: https://fluffychat.im/web/
-The MusicShell app opens this web client in Android WebView. This repository does not bundle FluffyChat source code or a FluffyChat binary APK.
-FluffyChat is a Matrix messenger and is not WhatsApp. FluffyChat's hosted client and its privacy/licensing terms are provided by the FluffyChat project: https://fluffychat.im/

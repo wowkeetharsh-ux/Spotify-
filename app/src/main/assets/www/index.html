@@ -1,77 +1,201 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101010">
-<title>Music</title>
-<style>
-:root{color-scheme:dark;--bg:#101010;--panel:#202020;--muted:#aaa;--green:#1ed760}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font:15px Arial,sans-serif}button{border:0;color:inherit;background:none;font:inherit;cursor:pointer}.top{position:sticky;top:0;background:#101010;padding:12px 14px;z-index:2}.filters{display:flex;gap:9px;overflow:auto}.filters button{background:#292929;border-radius:22px;padding:10px 16px;white-space:nowrap}.filters .active{background:var(--green);color:#06150b}.main{padding:10px 14px 110px;overflow:auto}.eyebrow{color:#aaa;margin:12px 0 4px}.heading{font-size:23px;margin:4px 0 14px}.tracks{display:grid;gap:6px}.track{display:flex;align-items:center;gap:12px;padding:7px 0;text-align:left;width:100%}.cover{width:58px;height:58px;border-radius:8px;display:grid;place-items:center;flex:none;font-weight:bold;font-size:12px;text-align:center;padding:4px;background:linear-gradient(135deg,#5f2c82,#49a09d)}.track strong,.track small{display:block}.track small{color:var(--muted);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70vw}.section{margin:28px 0}.cards{display:flex;gap:14px;overflow:auto;padding-bottom:5px}.card{width:190px;flex:none;text-align:left}.art{width:190px;height:190px;border-radius:8px;display:grid;place-items:center;font-size:23px;font-weight:bold;text-align:center;padding:12px;background:linear-gradient(140deg,#f8c45a,#ed6868)}.card:nth-child(2) .art{background:linear-gradient(140deg,#72c8bd,#4850a6)}.card:nth-child(3) .art{background:linear-gradient(140deg,#da8eaf,#48345f)}.card b,.card small{display:block;margin-top:8px}.card small{color:var(--muted)}.bottom{position:fixed;bottom:10px;left:4%;width:92%;display:flex;justify-content:space-around;background:#202020;border-radius:18px;padding:12px 4px;z-index:3;box-shadow:0 8px 30px #0008}.bottom button{font-size:12px;color:#aaa}.bottom button:first-child{color:white}.player,.overlay{display:none;position:fixed;inset:0;z-index:5;background:#101010}.player.open,.overlay.open{display:block}.player{background:radial-gradient(ellipse at 50% 25%,#6d2028,#241012 60%,#080808);padding:24px 20px}.player-top{display:flex;justify-content:space-between;align-items:center}.player-art{width:min(76vw,420px);aspect-ratio:1;margin:13vh auto 8vh;border-radius:9px;background:linear-gradient(135deg,#a32a32,#171717);display:grid;place-items:center;text-align:center;font-size:32px;font-weight:bold;padding:20px}.player-info{display:flex;justify-content:space-between;align-items:center}.player-info h2{font-size:21px;margin:0}.muted{color:#bbb}.seek{width:100%;margin-top:32px}.controls{display:flex;justify-content:space-around;align-items:center;margin-top:24px}.play{width:68px;height:68px;border-radius:50%;background:#fff;color:#111;font-size:25px}.overlay{background:radial-gradient(ellipse at top left,#063b3b,#080411 55%,#090014);padding:25px 18px}.back{font-size:28px}.lock{margin:11vh auto 18px;width:82px;height:82px;border:2px solid #ad35ef;border-radius:50%;display:grid;place-items:center;font-size:40px;box-shadow:0 0 25px #a52bff}.center{text-align:center}.pin-dots{display:flex;justify-content:center;gap:17px;margin:22px}.pin-dots i{width:14px;height:14px;border:1px solid #fff;border-radius:50%}.pin-dots i.on{background:#fff}.keypad{display:grid;grid-template-columns:repeat(3,70px);gap:15px;justify-content:center;margin-top:23px}.keypad button{height:58px;border-radius:50%;background:#ffffff16;font-size:22px}.appgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:65px}.appitem{text-align:center}.appicon{width:min(25vw,100px);height:min(25vw,100px);margin:auto;border-radius:25px;display:grid;place-items:center;font-size:36px;font-weight:bold;box-shadow:0 0 18px #fff3}.ig{background:linear-gradient(45deg,#ffbf36,#ed245c,#723ce8)}.snap{background:#ffeb00;color:#111}.wa{background:#03bd43}.appitem small{display:block;margin-top:10px;font-size:14px}.error{color:#ff9c9c;min-height:20px}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101010">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Music</title>
+  <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<header class="top"><div class="filters"><button class="active">All</button><button>Music</button><button>Podcasts</button><button>Audiobooks</button><button>Wrapped</button></div></header>
-<main id="home" class="main">
-<p class="eyebrow">Jump into a session based on your tastes</p><h1 class="heading">Start listening</h1>
-<div class="tracks">
-<button class="track" data-song="Phir Mohabbat"><span class="cover">PHIR<br>MOHABBAT</span><span><strong>Phir Mohabbat</strong><small>Mohammed Irfan, Arijit Singh, Saim Bhat</small></span></button>
-<button class="track" data-song="Tere Mast Mast Do Nain"><span class="cover" style="background:linear-gradient(135deg,#bd8953,#272125)">TERE MAST</span><span><strong>Tere Mast Mast Do Nain</strong><small>Rahat Fateh Ali Khan</small></span></button>
-<button class="track" data-song="Sapna Jahan"><span class="cover" style="background:linear-gradient(135deg,#d78f9f,#435d62)">SAPNA JAHAN</span><span><strong>Sapna Jahan</strong><small>Ajay-Atul, Sonu Nigam, Neeti Mohan</small></span></button>
-</div>
-<section class="section"><h2 class="heading">Recommended Stations</h2><div class="cards">
-<button class="card"><span class="art">ARJIT<br>SINGH</span><b>Arijit Singh Radio</b><small>Romantic hits and favourites</small></button>
-<button class="card"><span class="art">KISHORE<br>KUMAR</span><b>Kishore Kumar Radio</b><small>Golden classics</small></button>
-<button class="card"><span class="art">PRITAM</span><b>Pritam Radio</b><small>Popular Bollywood music</small></button>
-</div></section>
-<section class="section"><h2 class="heading">Recommended for today</h2><div class="cards">
-<button class="card" data-song="Rahat Fateh Ali Khan"><span class="art">SOULFUL<br>SONGS</span><b>Soulful Songs of Rahat Fateh Ali Khan</b><small>Compilation</small></button>
-<button class="card" data-song="Teri Yaadon Mein"><span class="art">K.K.</span><b>Teri Yaadon Mein</b><small>KK</small></button>
-<button class="card" data-song="Raaz"><span class="art">RAAZ</span><b>Raaz - The Mystery Continues</b><small>Album</small></button>
-</div></section>
-<section class="section"><h2 class="heading">Popular radio</h2><div class="cards">
-<button class="card"><span class="art">DILJIT<br>DOSANJH</span><b>Diljit Dosanjh</b></button><button class="card"><span class="art">SHREYA<br>GHOSHAL</span><b>Shreya Ghoshal</b></button><button class="card"><span class="art">A.R.<br>RAHMAN</span><b>A.R. Rahman</b></button>
-</div></section>
-</main>
-<nav class="bottom"><button>⌂<br>Home</button><button>⌕<br>Search</button><button>▤<br>Your Library</button><button>◉<br>Premium</button><button>＋<br>Create</button></nav>
-<section id="player" class="player">
-<div class="player-top"><button id="closePlayer">‹</button><div class="center">Playing from Playlist<br><b>Phir Mohabbat Radio</b></div><button>⋮</button></div>
-<div id="bigArt" class="player-art">PHIR MOHABBAT</div>
-<p class="center muted">jab-jab tere paas main aayaa, ek sukoon milaa</p>
-<div class="player-info"><div><h2 id="songTitle">Phir Mohabbat</h2><span class="muted">Mohammed Irfan, Arijit Singh</span></div><button id="like">♡</button><button id="plus" style="font-size:30px">＋</button></div>
-<input class="seek" type="range" min="0" max="100" value="0"><div class="player-info muted"><small>0:03</small><small>5:29</small></div>
-<div class="controls"><button>⤨</button><button>◀</button><button class="play">Ⅱ</button><button>▶</button><button>↻</button></div>
-</section>
-<section id="pin" class="overlay">
-<button class="back" id="pinBack">‹</button><div class="lock">▣</div><div class="center"><p>PRIVATE ACCESS</p><h1>Enter PIN</h1><p class="muted">Enter your 4-digit passcode</p><div id="dots" class="pin-dots"><i></i><i></i><i></i><i></i></div><p id="pinError" class="error"></p></div>
-<div class="keypad"><button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button><button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button><button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button><button data-key="clear">C</button><button data-key="0">0</button><button data-key="back">⌫</button></div>
-</section>
-<section id="hidden" class="overlay">
-<button class="back" id="hiddenBack">‹</button><div class="center"><div class="lock">♙</div><h1>Hidden Apps</h1><p class="muted">Your Private Apps</p></div>
-<div class="appgrid">
-<button class="appitem" data-app="instagram"><span class="appicon ig">◎</span><small>Instagram</small></button>
-<button class="appitem" data-app="snapchat"><span class="appicon snap">♟</span><small>Snapchat</small></button>
-<button class="appitem" data-app="fluffy"><span class="appicon wa">◉</span><small>FluffyChat</small></button>
-</div>
-</section>
-<script>
-(function(){
-const pinCode='1014';let plusTaps=0,pin='',current='Home',nowOpen=false;
-const $=id=>document.getElementById(id);
-function show(id){$(id).classList.add('open')}
-function hide(id){$(id).classList.remove('open')}
-function updateDots(){document.querySelectorAll('#dots i').forEach((x,i)=>x.classList.toggle('on',i<pin.length))}
-function goHome(){hide('pin');hide('hidden');hide('player');$('home').style.display='';document.querySelector('.bottom').style.display='flex';plusTaps=0;pin='';current='Home';}
-function openPin(){pin='';updateDots();$('pinError').textContent='';show('pin')}
-document.querySelectorAll('[data-song]').forEach(b=>b.addEventListener('click',()=>{$('songTitle').textContent=b.dataset.song||'Phir Mohabbat';$('bigArt').textContent=(b.dataset.song||'Music').toUpperCase();$('home').style.display='none';document.querySelector('.bottom').style.display='none';show('player');current='Player'}));
-$('closePlayer').onclick=()=>{hide('player');$('home').style.display='';document.querySelector('.bottom').style.display='flex';current='Home'};
-$('plus').onclick=()=>{plusTaps++;if(plusTaps>=10){plusTaps=0;openPin()}};
-document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{let k=b.dataset.key;if(k==='clear')pin='';else if(k==='back')pin=pin.slice(0,-1);else if(pin.length<4)pin+=k;updateDots();$('pinError').textContent='';if(pin.length===4){if(pin===pinCode){hide('pin');show('hidden');current='Hidden'}else{$('pinError').textContent='Incorrect PIN';setTimeout(()=>{pin='';updateDots()},450)}}});
-$('pinBack').onclick=()=>{hide('pin');pin='';current='Player'};
-$('hiddenBack').onclick=()=>goHome();
-document.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>{const app=b.dataset.app;goHome();if(app==='fluffy'){if(window.MusicShellBridge&&window.MusicShellBridge.openFluffyChat)window.MusicShellBridge.openFluffyChat();else alert('Open this page inside the installed MusicShell app.');return;}location.href=app==='instagram'?'https://www.instagram.com/direct/inbox/':'https://web.snapchat.com/';});
-window.MusicShellNativeBack=function(){if($('pin').classList.contains('open')){hide('pin');pin='';return true}if($('hidden').classList.contains('open')){goHome();return true}if($('player').classList.contains('open')){$('closePlayer').click();return true}if(current!=='Home'){goHome();return true}return false};
-})();
-</script>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="filter-row" role="tablist" aria-label="Content filters">
+        <button class="profile" aria-label="Profile">B</button>
+        <button class="filter active" data-filter="All">All</button>
+        <button class="filter" data-filter="Music">Music</button>
+        <button class="filter" data-filter="Podcasts">Podcasts</button>
+        <button class="filter" data-filter="Audiobooks">Audiobooks</button>
+        <button class="filter wrapped" data-filter="Wrapped">Wrapped</button>
+      </div>
+    </header>
+
+    <main id="main-content" class="main-content">
+      <section class="intro-section">
+        <p class="eyebrow">Jump into a session based on your tastes</p>
+        <h1>Start listening</h1>
+        <div id="quick-tracks" class="quick-tracks"></div>
+      </section>
+      <div id="home-sections"></div>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-item selected" data-page="Home" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v9a1.2 1.2 0 0 1-1.2 1.2h-4.9v-6.2H9.1V21H4.2A1.2 1.2 0 0 1 3 19.8z"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-item" data-page="Search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.1"/><path d="m16.2 16.2 5 5"/></svg>
+        <span>Search</span>
+      </button>
+      <button class="nav-item" data-page="Your Library">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M10 3v18M16 5l4-1v16l-4 1z"/></svg>
+        <span>Your Library</span>
+      </button>
+      <button class="nav-item" data-page="Premium">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5 9.3c4.7-1.4 9.2-.9 13.6 1.5M6.5 12.5c3.8-1.1 7.4-.7 10.8 1.1M8.2 15.5c2.8-.8 5.4-.5 7.8.8"/></svg>
+        <i class="nav-dot"></i>
+        <span>Premium</span>
+      </button>
+      <button class="nav-item" data-page="Create">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
+        <span>Create</span>
+      </button>
+    </nav>
+    <section id="now-playing" class="now-playing" aria-hidden="true" aria-label="Now playing">
+      <div id="player-backdrop" class="player-backdrop"></div>
+      <div class="player-shade"></div>
+      <div class="player-content">
+        <header class="player-topbar">
+          <button id="player-close" class="player-icon-button" aria-label="Back to music">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <div class="player-source"><span>Playing from</span><strong id="player-source-name">Your music</strong></div>
+          <button id="player-menu" class="player-icon-button" aria-label="More options">⋮</button>
+        </header>
+
+        <div class="player-art-area">
+          <img id="player-art" class="player-art" src="assets/song_phir_mohabbat.jpg" alt="Album artwork">
+        </div>
+
+        <section class="player-details" aria-label="Track details">
+          <div class="player-track-copy">
+            <h1 id="player-title">Phir Mohabbat</h1>
+            <p id="player-artist">Mohammed Irfan, Arijit Singh, Saim Bhat</p>
+          </div>
+          <button id="player-like" class="player-detail-action" aria-label="Like song">♡</button>
+          <button id="player-add" class="player-detail-action add" aria-label="Add to library">＋</button>
+        </section>
+
+        <section class="player-timeline" aria-label="Playback position">
+          <input id="player-progress" type="range" min="0" max="100" value="0" aria-label="Seek song position">
+          <div class="player-time"><span id="player-current-time">0:00</span><span id="player-duration">5:29</span></div>
+        </section>
+
+        <section class="player-controls" aria-label="Playback controls">
+          <button id="player-shuffle" class="player-control secondary" aria-label="Shuffle">⤨</button>
+          <button id="player-previous" class="player-control" aria-label="Previous song">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5 8 12l11 7z"/></svg>
+          </button>
+          <button id="player-play" class="player-play" aria-label="Play">
+            <svg class="play-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg>
+            <svg class="pause-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg>
+          </button>
+          <button id="player-next" class="player-control" aria-label="Next song">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l11 7-11 7z"/></svg>
+          </button>
+          <button id="player-repeat" class="player-control secondary" aria-label="Repeat">↻</button>
+        </section>
+
+        <footer class="player-footer">
+          <button id="player-devices" class="player-icon-button" aria-label="Connect to a device">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="12" height="14" rx="2"/><path d="M8 8h4M8 16h4M19 8v8M17 10h4"/></svg>
+          </button>
+          <span class="player-footer-spacer"></span>
+          <button id="player-share" class="player-icon-button" aria-label="Share song">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.3 10.8 7.4-4.5M8.3 13.2l7.4 4.5"/></svg>
+          </button>
+          <button id="player-queue" class="player-icon-button" aria-label="Queue">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+        </footer>
+      </div>
+    </section>
+    <section id="pin-screen" class="secret-overlay pin-screen" aria-hidden="true" aria-label="Enter secret PIN">
+      <div class="secret-glow secret-glow-one"></div>
+      <div class="secret-glow secret-glow-two"></div>
+      <div class="pin-card">
+        <button id="pin-close" class="secret-back" aria-label="Go back">‹</button>
+        <div class="secret-lock-badge" aria-hidden="true">
+          <svg viewBox="0 0 64 64"><path d="M19 28v-8a13 13 0 0 1 26 0v8"/><rect x="13" y="27" width="38" height="29" rx="8"/><path d="M24 41c3-4 13-4 16 0M25 46c4-3 10-3 14 0"/></svg>
+        </div>
+        <p class="secret-kicker">PRIVATE ACCESS</p>
+        <h2>Enter PIN</h2>
+        <p class="pin-subtitle">Enter your 4-digit passcode</p>
+        <div id="pin-dots" class="pin-dots" aria-label="PIN entry">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <p id="pin-error" class="pin-error" role="alert" aria-live="polite"></p>
+        <div class="pin-keypad" aria-label="Numeric keypad">
+          <button type="button" data-pin-key="1">1</button>
+          <button type="button" data-pin-key="2">2</button>
+          <button type="button" data-pin-key="3">3</button>
+          <button type="button" data-pin-key="4">4</button>
+          <button type="button" data-pin-key="5">5</button>
+          <button type="button" data-pin-key="6">6</button>
+          <button type="button" data-pin-key="7">7</button>
+          <button type="button" data-pin-key="8">8</button>
+          <button type="button" data-pin-key="9">9</button>
+          <button type="button" class="pin-key-utility" data-pin-action="clear" aria-label="Clear PIN">C</button>
+          <button type="button" data-pin-key="0">0</button>
+          <button type="button" class="pin-key-utility" data-pin-action="backspace" aria-label="Delete last digit">⌫</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="hidden-apps-screen" class="secret-overlay hidden-apps-screen" aria-hidden="true" aria-label="Hidden apps">
+      <div class="secret-glow secret-glow-one"></div>
+      <div class="secret-glow secret-glow-two"></div>
+      <header class="hidden-apps-topbar">
+        <button id="hidden-apps-back" class="secret-top-icon" aria-label="Back to music">‹</button>
+        <span class="hidden-apps-top-title">PRIVATE SPACE</span>
+        <button id="hidden-apps-settings" class="secret-top-icon" aria-label="Settings">⚙</button>
+      </header>
+      <div class="hidden-apps-content">
+        <div class="hidden-lock-badge" aria-hidden="true">
+          <svg viewBox="0 0 64 64"><path d="M19 28v-8a13 13 0 0 1 26 0v8"/><rect x="13" y="27" width="38" height="29" rx="8"/><path d="M24 42c4-5 12-5 16 0"/></svg>
+        </div>
+        <h1>Hidden Apps</h1>
+        <p class="hidden-apps-subtitle"><span></span>Your Private Apps<span></span></p>
+        <div class="hidden-app-grid">
+          <button class="hidden-app-item" type="button" data-launch-app="instagram" aria-label="Open Instagram">
+            <span class="hidden-app-icon instagram-icon">
+              <svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="ig-gradient" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffcf45"/><stop offset=".38" stop-color="#ff315d"/><stop offset=".72" stop-color="#c52bce"/><stop offset="1" stop-color="#5848fa"/></linearGradient></defs><rect x="5" y="5" width="90" height="90" rx="25" fill="url(#ig-gradient)"/><rect x="23" y="23" width="54" height="54" rx="17" fill="none" stroke="#fff" stroke-width="7"/><circle cx="50" cy="50" r="13" fill="none" stroke="#fff" stroke-width="7"/><circle cx="69" cy="31" r="4.5" fill="#fff"/></svg>
+            </span>
+            <span class="hidden-app-name">Instagram</span>
+          </button>
+          <button class="hidden-app-item" type="button" data-launch-app="snapchat" aria-label="Open Snapchat">
+            <span class="hidden-app-icon snapchat-icon">
+              <svg viewBox="0 0 100 100" aria-hidden="true"><rect x="5" y="5" width="90" height="90" rx="25" fill="#ffeb00"/><path d="M50 24c-13 0-20 10-20 24 0 6 1 10-3 13-3 3-8 4-8 8 0 3 6 4 11 5 3 1 3 6 7 7 4 1 8-2 13-2s9 3 13 2c4-1 4-6 7-7 5-1 11-2 11-5 0-4-5-5-8-8-4-3-3-7-3-13 0-14-7-24-20-24z" fill="#fff" stroke="#161616" stroke-width="4" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="hidden-app-name">Snapchat</span>
+          </button>
+          <button class="hidden-app-item" type="button" data-launch-app="whatsapp" aria-label="Open WhatsApp">
+            <span class="hidden-app-icon whatsapp-icon">
+              <svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wa-gradient" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#00a83c"/><stop offset="1" stop-color="#2fff8b"/></linearGradient></defs><rect x="5" y="5" width="90" height="90" rx="25" fill="url(#wa-gradient)"/><path d="M50 20c-17 0-30 13-30 30 0 6 2 12 5 17l-4 13 14-4c5 3 10 4 15 4 17 0 30-13 30-30S67 20 50 20z" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="M39 36c-3 1-5 5-4 9 3 11 11 19 22 22 4 1 8-1 9-5l-8-5-5 4c-5-2-9-6-11-11l4-5z" fill="#fff"/></svg>
+            </span>
+            <span class="hidden-app-name">WhatsApp</span>
+          </button>
+        </div>
+      </div>
+      <p class="hidden-apps-footer">Tap an app to open</p>
+    </section>
+    <nav class="social-domain-allowlist" hidden aria-hidden="true">
+      <a href="https://www.instagram.com/direct/inbox/">Instagram web</a>
+      <a href="https://web.snapchat.com/">Snapchat web</a>
+      <a href="https://play.google.com/store/apps/details?id=com.whatsapp">Official WhatsApp app</a>
+    </nav>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+  <script src="assets/images-01.js"></script>
+  <script src="assets/images-02.js"></script>
+  <script src="assets/images-03.js"></script>
+  <script src="assets/images-04.js"></script>
+  <script src="assets/images-05.js"></script>
+  <script src="assets/images-06.js"></script>
+  <script src="assets/images-07.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

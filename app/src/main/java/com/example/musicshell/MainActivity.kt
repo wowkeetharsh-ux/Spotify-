@@ -1,131 +1,50 @@
 package com.example.musicshell
-
-import android.annotation.SuppressLint
-import android.graphics.Color
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
-import android.view.ViewGroup
-import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
-import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import androidx.activity.ComponentActivity
-import androidx.activity.OnBackPressedCallback
 
-class MainActivity : ComponentActivity() {
+class MainActivity : Activity() {
     private lateinit var webView: WebView
-
-    @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.BLACK
-        window.navigationBarColor = Color.BLACK
-
-        webView = WebView(this).apply {
-            layoutParams = ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT
-            )
-            setBackgroundColor(Color.rgb(16, 16, 16))
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
-            settings.databaseEnabled = true
-            settings.allowFileAccess = true
-            settings.allowContentAccess = false
-            settings.javaScriptCanOpenWindowsAutomatically = false
-            settings.setSupportMultipleWindows(false)
-            settings.mediaPlaybackRequiresUserGesture = false
-            settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
-            settings.userAgentString = DESKTOP_TOUCH_UA
-            isVerticalScrollBarEnabled = false
-            isHorizontalScrollBarEnabled = false
-            addJavascriptInterface(NativeBridge(), "MusicShellBridge")
-            webChromeClient = WebChromeClient()
-            webViewClient = object : WebViewClient() {
-                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                    return when (request.url.scheme?.lowercase()) {
-                        "file" -> {
-                            view.addJavascriptInterface(NativeBridge(), "MusicShellBridge")
-                            false
-                        }
-                        "http", "https" -> {
-                            view.removeJavascriptInterface("MusicShellBridge")
-                            false
-                        }
-                        else -> true
-                    }
-                }
-
-                override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
-                    if (url?.startsWith(ASSET_BASE) == true) {
-                        view.addJavascriptInterface(NativeBridge(), "MusicShellBridge")
-                    } else {
-                        view.removeJavascriptInterface("MusicShellBridge")
-                    }
-                    super.onPageStarted(view, url, favicon)
-                }
-            }
-        }
-
-        CookieManager.getInstance().setAcceptCookie(true)
-        CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
+        webView = WebView(this)
+        webView.settings.javaScriptEnabled = true
+        webView.settings.domStorageEnabled = true
+        webView.settings.allowFileAccess = true
+        webView.settings.allowContentAccess = true
+        webView.webViewClient = WebViewClient()
+        webView.webChromeClient = WebChromeClient()
+        webView.addJavascriptInterface(MusicShellBridge(), "MusicShellBridge")
         setContentView(webView)
-        webView.loadUrl(HOME_URL)
-
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() = handleBackFromMusicShell()
-        })
+        if (savedInstanceState == null) webView.loadUrl("file:///android_asset/www/index.html")
+        else webView.restoreState(savedInstanceState)
     }
-
-    private fun handleBackFromMusicShell() {
-        if (!::webView.isInitialized) {
-            finish()
-            return
+    override fun onSaveInstanceState(outState: Bundle) { webView.saveState(outState); super.onSaveInstanceState(outState) }
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        webView.evaluateJavascript("(function(){return window.MusicShellNativeBack ? window.MusicShellNativeBack() : false;})()") { handled ->
+            if (handled != "true") { if (webView.canGoBack()) webView.goBack() else super.onBackPressed() }
         }
-
-        if (!webView.url.orEmpty().startsWith(ASSET_BASE)) {
-            if (webView.canGoBack()) {
-                webView.goBack()
-            } else {
-                resetWebViewToMusicHome()
+    }
+    private inner class MusicShellBridge {
+        @JavascriptInterface fun openWhatsApp() {
+            runOnUiThread {
+                val launchIntent = packageManager.getLaunchIntentForPackage("com.whatsapp")
+                if (launchIntent != null) try { startActivity(launchIntent) } catch (_: ActivityNotFoundException) { openWhatsAppStoreListing() }
+                else openWhatsAppStoreListing()
             }
-            return
         }
-
-        webView.evaluateJavascript(
-            "(function(){return typeof window.MusicShellNativeBack === 'function' ? window.MusicShellNativeBack() : false;})()"
-        ) { result ->
-            if (result == "true") return@evaluateJavascript
-            if (webView.url.orEmpty().startsWith(ASSET_BASE)) finish() else resetWebViewToMusicHome()
+        private fun openWhatsAppStoreListing() {
+            val market = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.whatsapp"))
+            try { startActivity(market) } catch (_: ActivityNotFoundException) {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=com.whatsapp")))
+            }
         }
-    }
-
-    private fun resetWebViewToMusicHome() {
-        webView.stopLoading()
-        webView.removeJavascriptInterface("MusicShellBridge")
-        webView.clearHistory()
-        webView.addJavascriptInterface(NativeBridge(), "MusicShellBridge")
-        webView.loadUrl(HOME_URL)
-    }
-
-    private fun openFluffyChatWeb() {
-        webView.stopLoading()
-        webView.loadUrl(FLUFFYCHAT_WEB_URL)
-    }
-
-    private inner class NativeBridge {
-        @JavascriptInterface
-        fun openFluffyChat() {
-            runOnUiThread { openFluffyChatWeb() }
-        }
-    }
-
-    companion object {
-        private const val HOME_URL = "file:///android_asset/www/index.html"
-        private const val ASSET_BASE = "file:///android_asset/www/"
-        private const val FLUFFYCHAT_WEB_URL = "https://fluffychat.im/web/"
-        private const val DESKTOP_TOUCH_UA =
-            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
     }
 }
