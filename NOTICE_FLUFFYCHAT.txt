@@ -1,0 +1,4 @@
+FluffyChat upstream project: https://github.com/krille-chan/fluffychat
+License: GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later).
+Copyright remains with FluffyChat contributors. This repository does not claim ownership of FluffyChat.
+The companion app build downloads upstream source, modifies its Android manifest to support certificate-restricted Activity Embedding, and builds a separately identified companion APK. Any distribution must comply with AGPL source-code and notice requirements.
