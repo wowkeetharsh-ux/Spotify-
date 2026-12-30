@@ -47,6 +47,10 @@ pattern = re.compile(r'(applicationId\s*=\s*["\'])chat\.fluffy\.fluffychat(["\']
 gtext, changed = pattern.subn(r'\g<1>com.example.musicshell.fluffychat\g<2>', gtext, count=1)
 if changed != 1:
     raise SystemExit("Could not safely set FluffyChat companion package ID.")
+# Pin upstream FluffyChat to stable Android API 36 for CI; Activity Embedding still requires Android 13+ at runtime.
+gtext, sdk_changed = re.subn(r'(compileSdk\s*=\s*)37\b', r'\g<1>36', gtext, count=1)
+if sdk_changed != 1:
+    raise SystemExit("Could not pin FluffyChat compileSdk 37 to stable API 36.")
 gradle.write_text(gtext, encoding="utf-8")
 
 values = repo / "android/app/src/main/res/values"
