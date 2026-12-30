@@ -1,0 +1,11 @@
+.gradle/
+.gradle-cache/
+local.properties
+*.jks
+*.keystore
+key.properties
+build/
+**/build/
+.DS_Store
+.idea/
+*.iml
