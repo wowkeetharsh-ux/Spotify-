@@ -9,8 +9,8 @@ android {
         applicationId = "com.example.musicshell"
         minSdk = 23
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.3-whatsapp-login"
+        versionCode = 5
+        versionName = "1.4-home-screen-fix"
     }
     buildTypes {
         getByName("release") {

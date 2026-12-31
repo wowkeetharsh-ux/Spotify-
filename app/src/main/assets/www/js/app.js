@@ -89,7 +89,35 @@ let secretTapCount = 0;
 let pinBuffer = '';
 const SECRET_PIN = '1014';
 
-function img(name) { return (window.MUSIC_SHELL_ASSETS && window.MUSIC_SHELL_ASSETS[name]) || `assets/${name}`; }
+const ARTWORK_FALLBACKS = {
+  'song_tere_mast.jpg': 'album_rahat.jpg',
+  'station_arijit.jpg': 'station_kishore.jpg',
+  'station_pritam.jpg': 'radio_shreya.jpg',
+  'radio_diljit.jpg': 'radio_rahman.jpg',
+  'album_kk.jpg': 'album_brahmachari.jpg',
+  'album_raaz.jpg': 'song_phir_mohabbat.jpg',
+  'album_anand.jpg': 'album_brahmachari.jpg',
+  'playlist_love_forever.jpg': 'song_phir_mohabbat.jpg',
+  'playlist_grwm.jpg': 'song_sapna_jahan.jpg',
+  'playlist_bollywood_chill.jpg': 'happy_barso_re.jpg',
+  'playlist_winter_love.jpg': 'love_haryana.jpg',
+  'recent_valentines.jpg': 'song_phir_mohabbat.jpg',
+  'recent_1am.jpg': 'recent_bollywood_mush.jpg',
+  'top_hindi_2026.jpg': 'happy_barso_re.jpg',
+  'top_tamil_2026.jpg': 'top_tamil_artists.jpg',
+  'sad_tanhayee.jpg': 'album_rahat.jpg',
+  'workout_chala.jpg': 'love_haryana.jpg',
+  'workout_kollywood.jpg': 'happy_barso_re.jpg',
+  'workout_marathi.jpg': 'station_kishore.jpg',
+  'happy_indie.jpg': 'song_sapna_jahan.jpg',
+  'happy_oye.jpg': 'happy_barso_re.jpg'
+};
+function img(name) {
+  const assets = window.MUSIC_SHELL_ASSETS || {};
+  if (assets[name]) return assets[name];
+  const fallback = ARTWORK_FALLBACKS[name] || 'song_phir_mohabbat.jpg';
+  return assets[fallback] || Object.values(assets)[0] || `assets/${name}`;
+}
 function notify(message) {
   toast.textContent = message;
   toast.classList.add('show');
@@ -367,41 +395,15 @@ function resetToMusicHome() {
 }
 
 function openSocialWebApp(appName) {
-  // WhatsApp must use the real Android WhatsApp app so its own phone-number
-  // verification/login screen is shown. No WhatsApp clone or third-party chat app.
-  if (appName === 'whatsapp') {
-    resetToMusicHome();
-    try {
-      sessionStorage.setItem(RETURN_TO_MUSIC_HOME_KEY, '1');
-      sessionStorage.setItem('musicshell.lastPrivateService', 'whatsapp');
-    } catch (error) {
-      console.warn('Could not mark WhatsApp return state:', error);
-    }
+  const appPackages = {
+    instagram: 'com.instagram.android',
+    snapchat: 'com.snapchat.android',
+    whatsapp: 'com.whatsapp'
+  };
+  const packageName = appPackages[appName];
+  if (!packageName) return;
 
-    // Native MusicShell builds expose this bridge and launch the installed app.
-    if (window.MusicShellBridge &&
-        typeof window.MusicShellBridge.openWhatsApp === 'function') {
-      window.MusicShellBridge.openWhatsApp();
-      return;
-    }
-
-    // AppMint Android WebView fallback: launch the official package directly.
-    // If it is not installed, Android opens the Google Play listing.
-    const fallback = encodeURIComponent(
-      'https://play.google.com/store/apps/details?id=com.whatsapp'
-    );
-    const intentUrl =
-      'intent://#Intent;action=android.intent.action.MAIN;' +
-      'category=android.intent.category.LAUNCHER;' +
-      'package=com.whatsapp;S.browser_fallback_url=' + fallback + ';end';
-    window.location.assign(intentUrl);
-    return;
-  }
-
-  const app = socialWebApps[appName];
-  if (!app) return;
-
-  // Close every private layer before opening an official social web service.
+  // Always close the private UI before handing off to the official app.
   resetToMusicHome();
   try {
     sessionStorage.setItem(RETURN_TO_MUSIC_HOME_KEY, '1');
@@ -410,8 +412,24 @@ function openSocialWebApp(appName) {
     console.warn('Could not mark private-service return state:', error);
   }
 
-  // The official service owns its login form and cookies; credentials are never read here.
-  window.location.assign(app.url);
+  // Native Android builds launch the real installed app; its own sign-in flow
+  // remains responsible for credentials and OTP verification.
+  if (window.MusicShellBridge &&
+      typeof window.MusicShellBridge.openSocialApp === 'function') {
+    window.MusicShellBridge.openSocialApp(appName);
+    return;
+  }
+
+  // Fallback for WebView wrappers without the native bridge.
+  const storeUrl = encodeURIComponent(
+    'https://play.google.com/store/apps/details?id=' + packageName
+  );
+  const intentUrl =
+    'intent://#Intent;action=android.intent.action.MAIN;' +
+    'category=android.intent.category.LAUNCHER;' +
+    'package=' + packageName +
+    ';S.browser_fallback_url=' + storeUrl + ';end';
+  window.location.assign(intentUrl);
 }
 
 function installAppBackHandler() {
@@ -439,6 +457,8 @@ function installAppBackHandler() {
     }
     return false; // let AppMint close/exit from the Music home screen
   };
+
+  window.MusicShellNativeBack = handler;
 
   if (window.AppMint && typeof window.AppMint.setBackHandler === 'function') {
     window.AppMint.setBackHandler(handler);
@@ -480,4 +500,4 @@ window.addEventListener('pageshow', function () {
     console.warn('Could not read private-service return state:', error);
   }
   if (shouldReset) resetToMusicHome();
-}
+});
