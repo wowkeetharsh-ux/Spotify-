@@ -53,7 +53,6 @@ class MainActivity : Activity() {
             val packageName = when (appName) {
                 "instagram" -> "com.instagram.android"
                 "snapchat" -> "com.snapchat.android"
-                "whatsapp" -> "com.whatsapp"
                 else -> return
             }
             runOnUiThread {
@@ -71,7 +70,11 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
-        fun openWhatsApp() = openSocialApp("whatsapp")
+        fun openWhatsAppWeb() {
+            runOnUiThread {
+                startActivity(Intent(this@MainActivity, WhatsAppWebActivity::class.java))
+            }
+        }
 
         private fun openStoreListing(packageName: String) {
             val market = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$packageName"))

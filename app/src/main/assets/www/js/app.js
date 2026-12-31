@@ -395,16 +395,22 @@ function resetToMusicHome() {
 }
 
 function openSocialWebApp(appName) {
-  const appPackages = {
-    instagram: 'com.instagram.android',
-    snapchat: 'com.snapchat.android',
-    whatsapp: 'com.whatsapp'
-  };
-  const packageName = appPackages[appName];
-  if (!packageName) return;
+  if (appName === 'whatsapp') {
+    // WhatsApp Web is the official client running in an in-app WebView.
+    // It stores its own linked-device session; this app never reads credentials.
+    if (window.MusicShellBridge &&
+        typeof window.MusicShellBridge.openWhatsAppWeb === 'function') {
+      window.MusicShellBridge.openWhatsAppWeb();
+      return;
+    }
+    window.location.assign('https://web.whatsapp.com/');
+    return;
+  }
 
-  // Always close the private UI before handing off to the official app.
+  const app = socialWebApps[appName];
+  if (!app) return;
   resetToMusicHome();
+
   try {
     sessionStorage.setItem(RETURN_TO_MUSIC_HOME_KEY, '1');
     sessionStorage.setItem('musicshell.lastPrivateService', appName);
@@ -412,24 +418,12 @@ function openSocialWebApp(appName) {
     console.warn('Could not mark private-service return state:', error);
   }
 
-  // Native Android builds launch the real installed app; its own sign-in flow
-  // remains responsible for credentials and OTP verification.
   if (window.MusicShellBridge &&
       typeof window.MusicShellBridge.openSocialApp === 'function') {
     window.MusicShellBridge.openSocialApp(appName);
     return;
   }
-
-  // Fallback for WebView wrappers without the native bridge.
-  const storeUrl = encodeURIComponent(
-    'https://play.google.com/store/apps/details?id=' + packageName
-  );
-  const intentUrl =
-    'intent://#Intent;action=android.intent.action.MAIN;' +
-    'category=android.intent.category.LAUNCHER;' +
-    'package=' + packageName +
-    ';S.browser_fallback_url=' + storeUrl + ';end';
-  window.location.assign(intentUrl);
+  window.location.assign(app.url);
 }
 
 function installAppBackHandler() {

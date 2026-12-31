@@ -9,8 +9,8 @@ android {
         applicationId = "com.example.musicshell"
         minSdk = 23
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.4-home-screen-fix"
+        versionCode = 6
+        versionName = "1.5-private-web"
     }
     buildTypes {
         getByName("release") {

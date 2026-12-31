@@ -4,7 +4,6 @@
     <queries>
         <package android:name="com.instagram.android" />
         <package android:name="com.snapchat.android" />
-        <package android:name="com.whatsapp" />
     </queries>
     <application
         android:name=".MusicShellApplication"
@@ -13,6 +12,10 @@
         android:supportsRtl="true"
         android:usesCleartextTraffic="false"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity
+            android:name=".WhatsAppWebActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
